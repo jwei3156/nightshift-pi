@@ -696,6 +696,10 @@ function Work() {
   const current = tasks.find((t) => t.id === id),
     running = tasks.find((t) => ["running", "pausing"].includes(t.status)),
     queue = tasks.filter((t) => t.status === "queued");
+  const contextWindow =
+    current &&
+    state.modelConfigs.find((c) => c.provider === providerOf(current.model))
+      ?.contextWindow;
   const active = current?.status === "running";
   const selected = active
     ? current.model
@@ -1011,7 +1015,9 @@ function Work() {
                 <h1>今天想完成什么？</h1>
               </motion.div>
             )}
-            {detail && current && <Metrics d={detail} />}
+            {detail && current && (
+              <Metrics d={detail} contextWindow={contextWindow} />
+            )}
             {!!detail?.notes.length && (
               <div className="pending">
                 {detail.notes.map((n) => (
@@ -1254,7 +1260,7 @@ function Work() {
           <p>
             {modelLabel(state, current.model)} · 第 {current.run} 轮
           </p>
-          <Metrics d={detail} />
+          <Metrics d={detail} contextWindow={contextWindow} />
           <Files id={id} files={detail.files} />
         </Overlay>
       )}

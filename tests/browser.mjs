@@ -260,6 +260,11 @@ try {
   await button("整理工作清单").click();
   await button("立即执行").click();
   await page.getByText("已完成", { exact: true }).first().waitFor();
+  await page
+    .locator(".metrics")
+    .getByText(/用量未上报/)
+    .waitFor();
+  assert.doesNotMatch(await page.locator(".metrics").innerText(), /\b0 tokens/);
   await snap("detail");
   const [r] = await Promise.all([
     page.waitForEvent("download"),

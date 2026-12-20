@@ -205,9 +205,29 @@ function Timer({ since }: { since: number }) {
   }, []);
   return <>{duration(now - since)}</>;
 }
-export function Metrics({ d }: { d: Detail }) {
+export function Metrics({
+  d,
+  contextWindow,
+}: {
+  d: Detail;
+  contextWindow?: number;
+}) {
   const a = d.activity,
     u = d.usage;
+  // Pi reports context occupancy independently of provider billing statistics.
+  const context =
+    u?.percent == null
+      ? ""
+      : "上下文 " +
+        (contextWindow && u.percent > 0
+          ? "约 " +
+            Math.round((contextWindow * u.percent) / 100).toLocaleString() +
+            " tokens · "
+          : "") +
+        Number(u.percent.toFixed(1)) +
+        "%";
+  const reported = u && u.total > 0;
+
   return (
     <div className="metrics">
       {a ? (
@@ -219,10 +239,17 @@ export function Metrics({ d }: { d: Detail }) {
         "本轮用时 " + duration(d.elapsed)
       ) : null}
       {u && (
-        <span title={"输入 " + u.input + " · 输出 " + u.output}>
-          {u.total?.toLocaleString()} tokens
-          {u.percent != null &&
-            " · 上下文 " + Number(u.percent.toFixed(1)) + "%"}
+        <span
+          title={
+            reported
+              ? "输入 " + u.input + " · 输出 " + u.output
+              : "模型未上报用量。上下文占用是 Pi 的估算值，无法据此计算累计消耗。"
+          }
+        >
+          {reported
+            ? "已上报 " + u.total.toLocaleString() + " tokens"
+            : "用量未上报"}
+          {context && " · " + context}
         </span>
       )}
     </div>
