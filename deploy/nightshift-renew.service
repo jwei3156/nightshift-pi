@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew nightshift IP certificate
+After=network-online.target nginx.service
+[Service]
+Type=oneshot
+ExecStart=/opt/nightshift/certbot/bin/certbot renew --cert-name nightshift --non-interactive --no-random-sleep-on-renew --deploy-hook "/usr/bin/systemctl reload nginx"

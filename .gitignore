@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.data/
+.env*
+!.env.example
+*.pem
+*.key
+*.crt
+*.sqlite*
+.DS_Store
+test-results/
+
+# Private Pi and provider configuration
+.pi/
+models.json
+models.*.json
+auth.json
+settings.json
+*nightshift.env*
+*.p12
+*.pfx
+*.cer
+
+# Personal agent instructions and skill libraries
+AGENTS.md
+SKILL.md
+skills/
+*.zip

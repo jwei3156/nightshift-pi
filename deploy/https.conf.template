@@ -1,0 +1,26 @@
+map $http_upgrade $ns_connection {
+    default upgrade;
+    '' close;
+}
+server {
+    listen 8443 ssl;
+    server_name __IP__;
+    ssl_certificate /etc/letsencrypt/live/nightshift/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nightshift/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+    client_max_body_size 1024m;
+    add_header X-Frame-Options DENY always;
+    location / {
+        proxy_pass http://127.0.0.1:4821;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $ns_connection;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_read_timeout 3600s;
+        proxy_request_buffering off;
+        proxy_buffering off;
+    }
+}

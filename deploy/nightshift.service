@@ -1,0 +1,37 @@
+[Unit]
+Description=nightshift private task workbench
+After=network.target
+
+[Service]
+User=nightshift
+Group=nightshift
+Type=simple
+WorkingDirectory=/opt/nightshift/app
+Environment=PATH=/opt/nightshift/runtime/bin:/opt/nightshift/runtime/node_modules/.bin:/usr/bin:/bin
+Environment=HOME=/var/lib/nightshift
+Environment=NS_DATA=/var/lib/nightshift/data
+Environment=PORT=4821
+Environment=NS_ORIGIN=http://localhost:14821
+EnvironmentFile=-/etc/nightshift.env
+ExecStart=/opt/nightshift/runtime/bin/node --import tsx server/main.ts
+Restart=on-failure
+RestartSec=5
+UMask=0077
+StateDirectory=nightshift
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+MemoryMax=900M
+TasksMax=128
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=One isolated nightshift Pi run
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=exec
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/usr/bin/python3 -I /opt/nightshift/app/deploy/worker.py
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+UMask=0077
